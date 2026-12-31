@@ -827,6 +827,9 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
 <script>
+// [ACTION_REQUIRED]: Update with your deployed Apps Script Web App URL
+const API_URL = 'https://script.google.com/macros/s/AKfycbyi_JMtBsMO_KdJcPS3rtJhOYoOD5uwjMifdAJXe7ObUbCzHal208rlV51JoTsV3fmiyg/exec';
+
 const J = {
   fresh:{name:'Check fresh water pump / Periksa pam air tawar', q:[['Pam status? / Status pam?',['OK','TIDAK OK']],['Water level? / Paras air?',['Rendah','Normal']]]},
   sea:{name:'Seawater pump and maintenance / Pam air laut dan penyelenggaraan', q:[['No pam? / No. pam?',['PUMP 1','PUMP 2','MAINTENANCE']],['Status pam?',['BERFUNGSI BAIK','BERFUNGSI TIDAK BAIK']],['Type of maintenance? / Jenis penyelenggaraan?',['BACKWASH','CUCI TANGKI']]]},
@@ -841,6 +844,22 @@ const greet = n => {
   return 'Assalamualaikum & Salam Sejahtera, En. ' + n[0] + n.slice(1).toLowerCase();
 };
 const $ = id => document.getElementById(id);
+async function postApi(payload){
+  if (!API_URL || API_URL === 'INSERT_WEB_APP_URL_HERE') {
+    throw new Error('Set API_URL in index.html to your deployed Apps Script Web App URL.');
+  }
+  const res = await fetch(API_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify(payload)
+  });
+  const text = await res.text();
+  try {
+    return JSON.parse(text);
+  } catch (_) {
+    throw new Error('Server returned an invalid response. Check Web App deployment access.');
+  }
+}
 function updateClock(){
   const now = new Date();
   $('clock-time').textContent = now.toLocaleTimeString('en-GB', { timeZone: 'Asia/Kuala_Lumpur', hour12: false });
@@ -857,12 +876,20 @@ function renderTide(t){
   $('tide-main').textContent = 'Penang Tide: ' + t.height + ' ' + t.arrow + ' (' + t.trend + ')';
   $('tide-next').textContent = 'Next ' + t.nextType + ' ' + t.nextTime + ' (' + t.nextHeight + ')';
 }
-function loadTide(){
-  if (typeof google !== 'undefined' && google.script && google.script.run) {
-    google.script.run
-      .withSuccessHandler(renderTide)
-      .withFailureHandler(() => renderTide({ ok: false }))
-      .getTide();
+async function loadTide(){
+  try {
+    if (API_URL && API_URL !== 'INSERT_WEB_APP_URL_HERE') {
+      renderTide(await postApi({ action: 'tide' }));
+    } else if (typeof google !== 'undefined' && google.script && google.script.run) {
+      google.script.run
+        .withSuccessHandler(renderTide)
+        .withFailureHandler(() => renderTide({ ok: false }))
+        .getTide();
+    } else {
+      renderTide({ ok: false });
+    }
+  } catch (_) {
+    renderTide({ ok: false });
   }
 }
 loadTide();
@@ -1063,20 +1090,25 @@ function setBusy(busy, btn){
     b.disabled = busy;
   });
 }
-function callServer(payload){
+async function callServer(payload){
   const btn = document.activeElement;
   setBusy(true, btn);
-  return new Promise((resolve, reject) => {
-    try {
-      google.script.run
-        .withSuccessHandler(res => { setBusy(false, btn); resolve(res); })
-        .withFailureHandler(err => { setBusy(false, btn); reject(err); })
-        .processRequest(payload);
-    } catch (err) {
-      setBusy(false, btn);
-      reject(err);
+  try {
+    if (API_URL && API_URL !== 'INSERT_WEB_APP_URL_HERE') {
+      return await postApi(payload);
     }
-  });
+    if (typeof google !== 'undefined' && google.script && google.script.run) {
+      return await new Promise((resolve, reject) => {
+        google.script.run
+          .withSuccessHandler(resolve)
+          .withFailureHandler(reject)
+          .processRequest(payload);
+      });
+    }
+    return await postApi(payload);
+  } finally {
+    setBusy(false, btn);
+  }
 }
 async function send(extra){
   $('err').textContent = '';
