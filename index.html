@@ -1,0 +1,1415 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CEMACS Teknikal LogDeck</title>
+<style>
+  :root {
+    --bg: #071326;
+    --surface: #0f223d;
+    --surface-alt: #142c4f;
+    --border: #1e3a5f;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --primary: #2563eb;
+    --primary-hover: #1d4ed8;
+    --accent: #2dd4bf;
+    --warn-bg: rgba(245, 158, 11, 0.14);
+    --warn-border: #d97706;
+    --warn-text: #fcd34d;
+    --danger: #f87171;
+    --danger-bg: rgba(220, 38, 38, 0.14);
+    --danger-border: #991b1b;
+    --radius: 14px;
+    --radius-sm: 10px;
+    --shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+  }
+  [hidden] { display: none !important; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font: 15px/1.5 system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    color: var(--text);
+    background: linear-gradient(180deg, #0b1f3a 0%, var(--bg) 260px);
+    padding: 16px 14px 40px;
+  }
+  .shell {
+    max-width: 500px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 16px;
+    background: linear-gradient(135deg, #0c2d57 0%, #0f4c81 100%);
+    border: 1px solid #1e3a5f;
+    color: #ffffff;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+  }
+  .brand-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.16);
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+  .brand h1 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    line-height: 1.2;
+  }
+  .brand p {
+    margin: 2px 0 0;
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.85);
+  }
+  .brand-clock {
+    margin-left: auto;
+    text-align: right;
+    flex-shrink: 0;
+  }
+  #clock-time {
+    font-size: 16px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.02em;
+    line-height: 1.2;
+  }
+  #clock-date {
+    margin-top: 2px;
+    font-size: 11px;
+    color: rgba(255, 255, 255, 0.8);
+  }
+  .tide-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 14px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    box-shadow: var(--shadow);
+  }
+  .tide-main {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 700;
+    color: #38bdf8;
+  }
+  .tide-next {
+    font-size: 12px;
+    color: var(--muted);
+    text-align: right;
+  }
+  #loading-meter {
+    position: sticky;
+    top: 8px;
+    z-index: 50;
+    background: var(--surface);
+    border: 1px solid #0284c7;
+    border-radius: var(--radius-sm);
+    padding: 10px 14px;
+    box-shadow: var(--shadow);
+  }
+  .meter-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: #7dd3fc;
+    margin-bottom: 6px;
+  }
+  .meter-track {
+    width: 100%;
+    height: 6px;
+    background: var(--surface-alt);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .meter-fill {
+    width: 40%;
+    height: 100%;
+    background: linear-gradient(90deg, var(--primary), var(--accent));
+    border-radius: 999px;
+    animation: meter-slide 1.1s ease-in-out infinite;
+  }
+  @keyframes meter-slide {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(260%); }
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    box-shadow: var(--shadow);
+  }
+  .card-title {
+    margin: 0 0 10px;
+    font-size: 13px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+  }
+  label.field-label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    margin: 10px 0 4px;
+  }
+  input, select {
+    font: inherit;
+    width: 100%;
+    padding: 11px 13px;
+    border: 1px solid #2b4a73;
+    border-radius: var(--radius-sm);
+    background: var(--surface-alt);
+    color: var(--text);
+    transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+  }
+  input:focus, select:focus {
+    outline: none;
+    border-color: #38bdf8;
+    background: #18345c;
+    box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2);
+  }
+  input[readonly] {
+    opacity: 0.8;
+    cursor: default;
+  }
+  button {
+    font: inherit;
+    font-weight: 600;
+    width: 100%;
+    padding: 12px 14px;
+    margin-top: 8px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface-alt);
+    color: var(--text);
+    cursor: pointer;
+    transition: transform 0.05s, background 0.15s, border-color 0.15s;
+  }
+  button:hover:not(:disabled) {
+    background: #193660;
+    border-color: #335582;
+  }
+  button:active:not(:disabled) {
+    transform: scale(0.99);
+  }
+  button:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+  button.is-loading {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  button.is-loading::after {
+    content: '';
+    width: 14px;
+    height: 14px;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    flex-shrink: 0;
+  }
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+  .btn-primary {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #ffffff;
+  }
+  .btn-primary:hover:not(:disabled) {
+    background: var(--primary-hover);
+    border-color: var(--primary-hover);
+  }
+  .btn-danger {
+    background: var(--danger-bg);
+    border-color: var(--danger-border);
+    color: var(--danger);
+  }
+  .btn-danger:hover:not(:disabled) {
+    background: rgba(220, 38, 38, 0.24);
+  }
+  .btn-ghost {
+    width: auto;
+    margin-top: 0;
+    padding: 8px 12px;
+    font-size: 13px;
+    background: var(--surface-alt);
+  }
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  #hi {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 700;
+  }
+  #app {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  #offnote {
+    margin: 0;
+    padding: 10px 12px;
+    border-radius: var(--radius-sm);
+    background: var(--warn-bg);
+    border: 1px solid var(--warn-border);
+    color: var(--warn-text);
+    font-size: 13px;
+    font-weight: 600;
+  }
+  #offnote:empty { display: none; }
+  #dash-details summary,
+  #log-details summary {
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    user-select: none;
+  }
+  #dash-details summary::-webkit-details-marker,
+  #log-details summary::-webkit-details-marker {
+    display: none;
+  }
+  #dash-details[open] > summary,
+  #log-details[open] > summary {
+    margin-bottom: 10px;
+  }
+  #dash {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  #dash li {
+    padding: 9px 11px;
+    border-radius: var(--radius-sm);
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+    font-size: 14px;
+  }
+  .assistant-prompt {
+    margin: 0 0 8px;
+    padding: 12px;
+    border-radius: var(--radius-sm);
+    background: #122b4d;
+    border: 1px solid #1e4b85;
+    font-weight: 600;
+    color: #bfdbfe;
+  }
+  #opts button {
+    text-align: left;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  #opts button:first-of-type:not(:disabled) {
+    border-color: #0284c7;
+    background: #10325a;
+  }
+  #reader {
+    margin-top: 10px;
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+  }
+  #boss {
+    border-top: 4px solid var(--accent);
+  }
+  #boss-details summary {
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    user-select: none;
+  }
+  #boss-details summary::-webkit-details-marker {
+    display: none;
+  }
+  .boss-chevron {
+    color: var(--accent);
+    font-size: 16px;
+    transition: transform 0.2s;
+  }
+  #boss-details[open] > summary .boss-chevron,
+  #dash-details[open] > summary .boss-chevron,
+  #log-details[open] > summary .boss-chevron,
+  .report-card[open] > summary .boss-chevron,
+  .pump-group[open] > summary .boss-chevron,
+  .staff-dir-details[open] > summary .boss-chevron {
+    transform: rotate(180deg);
+  }
+  .boss-body {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 14px;
+  }
+  .boss-links {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  a.boss-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 9px 10px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface-alt);
+    color: var(--accent);
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none;
+    text-align: center;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  a.boss-link:hover {
+    background: #193660;
+    border-color: var(--accent);
+  }
+  .l2-badge {
+    margin: 0;
+    padding: 8px 11px;
+    border-radius: var(--radius-sm);
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .l2-badge.is-verified {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: rgba(45, 212, 191, 0.1);
+  }
+  .l2-badge:empty { display: none; }
+  .boss-tabs {
+    display: flex;
+    gap: 6px;
+    padding: 4px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+  }
+  .boss-tab {
+    flex: 1;
+    margin: 0;
+    padding: 8px 4px;
+    font-size: 12px;
+    font-weight: 600;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--muted);
+    text-align: center;
+  }
+  .boss-tab:hover:not(:disabled) {
+    background: rgba(255, 255, 255, 0.04);
+    border-color: transparent;
+    color: var(--text);
+  }
+  .boss-tab.is-active {
+    background: var(--surface-alt);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .boss-pane {
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 12px;
+  }
+  .job-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 10px 0 8px;
+  }
+  .job-chip {
+    width: auto;
+    margin: 0;
+    padding: 6px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    border-radius: 999px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--muted);
+  }
+  .job-chip.is-active {
+    background: rgba(45, 212, 191, 0.14);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .report-card {
+    margin-top: 8px;
+    padding: 10px 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+  }
+  .report-card summary {
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .report-card summary::-webkit-details-marker {
+    display: none;
+  }
+  .report-card[open] > summary {
+    margin-bottom: 8px;
+  }
+  .report-card summary h3 {
+    margin: 0;
+    font-size: 13px;
+    color: var(--text);
+  }
+  .summary-meta {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .report-count {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--surface-alt);
+    color: var(--accent);
+  }
+  .pump-group {
+    margin-top: 8px;
+    padding: 10px 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+  }
+  .pump-group:first-child {
+    margin-top: 0;
+  }
+  .pump-group summary {
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    cursor: pointer;
+    user-select: none;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--accent);
+  }
+  .pump-group summary::-webkit-details-marker {
+    display: none;
+  }
+  .pump-group[open] > summary {
+    margin-bottom: 6px;
+  }
+  #boss h2 {
+    margin: 0;
+    font-size: 17px;
+    color: var(--accent);
+  }
+  #toggles button {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    text-align: left;
+    font-size: 13px;
+    padding: 10px 12px;
+    background: var(--surface-alt);
+  }
+  .pump-pill {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 999px;
+    flex-shrink: 0;
+    background: rgba(45, 212, 191, 0.14);
+    color: var(--accent);
+  }
+  .pump-pill.is-off {
+    background: var(--warn-bg);
+    color: var(--warn-text);
+  }
+  .verify-status {
+    margin: 8px 0 0;
+    padding: 9px 11px;
+    border-radius: var(--radius-sm);
+    background: var(--warn-bg);
+    border: 1px solid var(--warn-border);
+    color: var(--warn-text);
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .verify-status.is-verified {
+    background: rgba(45, 212, 191, 0.14);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .verify-status:empty { display: none; }
+  .verify2-note {
+    margin: 0 0 8px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .staff-dir-details {
+    margin-top: 12px;
+    padding: 10px 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+  }
+  .staff-dir-details summary {
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    cursor: pointer;
+    user-select: none;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .staff-dir-details summary::-webkit-details-marker {
+    display: none;
+  }
+  .staff-dir-details[open] > summary {
+    margin-bottom: 8px;
+  }
+  .staff-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-height: 220px;
+    overflow-y: auto;
+  }
+  .staff-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin: 0;
+    padding: 9px 11px;
+    text-align: left;
+    font-size: 13px;
+    background: var(--surface-alt);
+  }
+  .staff-item-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .staff-item-id {
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .staff-role-pill {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: rgba(45, 212, 191, 0.14);
+    color: var(--accent);
+    flex-shrink: 0;
+  }
+  #report ul {
+    margin: 0;
+    padding-left: 16px;
+    font-size: 13px;
+    color: #cbd5e1;
+  }
+  #report li { margin-bottom: 4px; }
+  .btn-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  #err {
+    margin: 0;
+    padding: 11px 13px;
+    border-radius: var(--radius-sm);
+    background: var(--danger-bg);
+    border: 1px solid var(--danger-border);
+    color: var(--danger);
+    font-size: 14px;
+    font-weight: 600;
+  }
+  #err:empty { display: none; }
+</style>
+
+<div class="shell">
+  <header class="brand">
+    <div class="brand-icon" aria-hidden="true">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M2 12c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/>
+        <path d="M2 17c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/>
+        <path d="M12 3v5"/>
+        <circle cx="12" cy="8" r="2"/>
+      </svg>
+    </div>
+    <div>
+      <h1>CEMACS Teknikal LogDeck</h1>
+      <p>Marine &amp; Technical Operations Log</p>
+    </div>
+    <div class="brand-clock" aria-live="off">
+      <div id="clock-time">--:--:--</div>
+      <div id="clock-date"></div>
+    </div>
+  </header>
+
+  <div class="tide-bar" id="tide-bar">
+    <span class="tide-main" id="tide-main">Penang Tide: Loading...</span>
+    <span class="tide-next" id="tide-next"></span>
+  </div>
+
+  <div id="loading-meter" role="status" aria-live="polite" hidden>
+    <div class="meter-label">Processing... / Sedang diproses...</div>
+    <div class="meter-track"><div class="meter-fill"></div></div>
+  </div>
+
+  <section id="login" class="card">
+    <p class="card-title">Staff Sign In / Log Masuk Staf</p>
+    <label class="field-label" for="no">Staff No. / No. Staf</label>
+    <input id="no" placeholder="e.g. 0037/25" autocomplete="username">
+    <label class="field-label" for="pin">PIN</label>
+    <input id="pin" type="password" inputmode="numeric" placeholder="••••" autocomplete="current-password">
+    <button id="in" class="btn-primary">Log in / Log masuk</button>
+  </section>
+
+  <main id="app" hidden>
+    <section class="card topbar">
+      <h2 id="hi"></h2>
+      <button id="out" class="btn-ghost">Log out / Log keluar</button>
+    </section>
+
+    <p id="offnote"></p>
+
+    <section class="card">
+      <details id="dash-details">
+        <summary>
+          <span class="card-title" style="margin:0">Live Status / Status Semasa</span>
+          <span class="boss-chevron" aria-hidden="true">▾</span>
+        </summary>
+        <ul id="dash"></ul>
+      </details>
+    </section>
+
+    <section id="log-card" class="card">
+      <details id="log-details">
+        <summary>
+          <span class="card-title" style="margin:0">Log Action / Rekod Kerja</span>
+          <span class="boss-chevron" aria-hidden="true">▾</span>
+        </summary>
+        <p class="assistant-prompt">🤖 <span id="say"></span></p>
+        <div id="opts"></div>
+        <div id="reader"></div>
+      </details>
+    </section>
+
+    <section id="boss" class="card" hidden>
+      <details id="boss-details">
+        <summary>
+          <h2 id="boss-title">Supervisor / Penyelia</h2>
+          <span class="boss-chevron" aria-hidden="true">▾</span>
+        </summary>
+        <div class="boss-body">
+          <p id="boss-l2-badge" class="l2-badge" hidden></p>
+          <div class="boss-tabs" role="tablist">
+            <button type="button" class="boss-tab" data-pane="reports">📊 Reports</button>
+            <button type="button" class="boss-tab" data-pane="verify">✅ Verify</button>
+            <button type="button" class="boss-tab" data-pane="verify2" hidden>✅ Verify (L2)</button>
+            <button type="button" class="boss-tab" data-pane="pumps">⚙️ Pumps</button>
+            <button type="button" class="boss-tab" data-pane="staff">👥 Staff</button>
+          </div>
+
+          <div class="boss-pane" data-pane="reports" hidden>
+            <label class="field-label" for="date" style="margin-top:0">Report Date / Tarikh Laporan</label>
+            <input type="date" id="date">
+            <div id="job-chips" class="job-chips"></div>
+            <div id="report"></div>
+          </div>
+
+          <div class="boss-pane" data-pane="verify" hidden>
+            <label class="field-label" for="verify-week" style="margin-top:0">Week Date / Tarikh Minggu</label>
+            <input type="date" id="verify-week">
+            <p id="verify-status" class="verify-status"></p>
+            <button id="verify-btn" class="btn-primary">Verify Weekly Log / Sahkan Log Mingguan</button>
+          </div>
+
+          <div class="boss-pane" data-pane="verify2" hidden>
+            <p class="verify2-note">2nd-Level Verification / Pengesahan Tahap 2 (does not affect 1st-level weekly verification).</p>
+            <label class="field-label" for="verify2-start" style="margin-top:0">From Date (Day After Last Verify) / Dari Tarikh</label>
+            <input type="date" id="verify2-start" readonly>
+            <label class="field-label" for="verify2-end">Verify Up To Date / Sahkan Sehingga Tarikh</label>
+            <input type="date" id="verify2-end">
+            <p id="verify2-status" class="verify-status"></p>
+            <button id="verify2-btn" class="btn-primary">Verify 2nd Level / Sahkan Tahap 2</button>
+          </div>
+
+          <div class="boss-pane" data-pane="pumps" hidden>
+            <div id="toggles"></div>
+          </div>
+
+          <div class="boss-pane" data-pane="staff" hidden>
+            <label class="field-label" for="stype" style="margin-top:0">Account Type / Jenis Akaun</label>
+            <select id="stype">
+              <option value="staff">User (Current Staff) / Pengguna (Staf)</option>
+              <option value="visitor">Visitor (View Only) / Pelawat (Paparan Sahaja)</option>
+              <option value="verifier2">2nd Level User (e.g. Dr. Abe Woo) / Pengguna Tahap 2</option>
+            </select>
+            <input id="sno" placeholder="Staff no. / ID (e.g. 0000/00)" style="margin-top:8px">
+            <input id="sname" placeholder="Name / Nama" style="margin-top:8px">
+            <input id="spin" type="password" inputmode="numeric" placeholder="New PIN / PIN baharu" style="margin-top:8px">
+            <div class="btn-row">
+              <button id="save" class="btn-primary">Save / Simpan</button>
+              <button id="del" class="btn-danger">Remove / Buang</button>
+            </div>
+            <details id="staff-dir-details" class="staff-dir-details">
+              <summary>
+                <span id="staff-dir-label">Staff Directory / Senarai Staf</span>
+                <span class="boss-chevron" aria-hidden="true">▾</span>
+              </summary>
+              <div id="staff-list" class="staff-list"></div>
+            </details>
+          </div>
+
+          <div id="boss-links" class="boss-links" hidden>
+            <a id="link-script" class="boss-link" href="#" target="_blank" rel="noopener noreferrer">🛠️ Script Editor</a>
+            <a id="link-sheet" class="boss-link" href="#" target="_blank" rel="noopener noreferrer">📄 Google Sheet</a>
+          </div>
+        </div>
+      </details>
+    </section>
+  </main>
+
+  <p id="err" role="alert"></p>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
+<script>
+const J = {
+  fresh:{name:'Check fresh water pump / Periksa pam air tawar', q:[['Pam status? / Status pam?',['OK','TIDAK OK']],['Water level? / Paras air?',['Rendah','Normal']]]},
+  sea:{name:'Seawater pump and maintenance / Pam air laut dan penyelenggaraan', q:[['No pam? / No. pam?',['PUMP 1','PUMP 2','MAINTENANCE']],['Status pam?',['BERFUNGSI BAIK','BERFUNGSI TIDAK BAIK']],['Type of maintenance? / Jenis penyelenggaraan?',['BACKWASH','CUCI TANGKI']]]},
+  air:{name:'Rotate blower pump / Tukar pam angin', q:[['No pam? / No. pam?',['PAM 1','PAM 2','PAM 3']],['Pam status? / Status pam?',['ON','OFF']]]}
+};
+const D = {'OK':'OK / Baik','TIDAK OK':'Not OK / Tidak OK','Rendah':'Low / Rendah','Normal':'Normal / Biasa','Tinggi':'High / Tinggi','BERFUNGSI BAIK':'Working well / Berfungsi baik','BERFUNGSI TIDAK BAIK':'Not working well / Berfungsi tidak baik','MAINTENANCE':'Maintenance / Penyelenggaraan','BACKWASH':'Backwash / Cuci balik','CUCI TANGKI':'Tank cleaning / Cuci tangki','ON':'On / Hidup','OFF':'Off / Mati','PAM 1':'Blower / PAM 1','PAM 2':'Blower / PAM 2','PAM 3':'Blower / PAM 3'};
+const L = v => D[v] || v;
+const greet = n => {
+  if (n === 'FARIS') return 'Assalamualaikum & Salam Sejahtera, Master';
+  if (n === 'VISITOR') return 'Assalamualaikum & Salam Sejahtera, Visitor';
+  if (n === 'DR. ABE' || n === 'DR ABE' || n === 'DR. ABE WOO' || n === 'DR ABE WOO') return 'Assalamualaikum & Salam Sejahtera, Dr. Abe Woo';
+  return 'Assalamualaikum & Salam Sejahtera, En. ' + n[0] + n.slice(1).toLowerCase();
+};
+const $ = id => document.getElementById(id);
+function updateClock(){
+  const now = new Date();
+  $('clock-time').textContent = now.toLocaleTimeString('en-GB', { timeZone: 'Asia/Kuala_Lumpur', hour12: false });
+  $('clock-date').textContent = now.toLocaleDateString('en-MY', { timeZone: 'Asia/Kuala_Lumpur', weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' });
+}
+updateClock();
+setInterval(updateClock, 1000);
+function renderTide(t){
+  if (!t || !t.ok) {
+    $('tide-main').textContent = t && t.error ? t.error : 'Tide unavailable / Data pasang surut tidak tersedia';
+    $('tide-next').textContent = '';
+    return;
+  }
+  $('tide-main').textContent = 'Penang Tide: ' + t.height + ' ' + t.arrow + ' (' + t.trend + ')';
+  $('tide-next').textContent = 'Next ' + t.nextType + ' ' + t.nextTime + ' (' + t.nextHeight + ')';
+}
+function loadTide(){
+  if (typeof google !== 'undefined' && google.script && google.script.run) {
+    google.script.run
+      .withSuccessHandler(renderTide)
+      .withFailureHandler(() => renderTide({ ok: false }))
+      .getTide();
+  }
+}
+loadTide();
+setInterval(loadTide, 300000);
+let cred, scanner;
+const el = (t, x) => Object.assign(document.createElement(t), {textContent:x});
+let lastRep = [];
+let activeJobFilter = 'all';
+const JOB_CHIP_LABELS = ['📋 Summary', '💧 Fresh', '🌊 Seawater', '💨 Blower'];
+const ROLE_LABELS = { master: 'Supervisor', staff: 'User', visitor: 'Visitor', verifier2: '2nd Level' };
+function switchBossPane(pane){
+  document.querySelectorAll('.boss-tab').forEach(b => b.classList.toggle('is-active', Boolean(pane) && b.dataset.pane === pane));
+  document.querySelectorAll('.boss-pane').forEach(p => { p.hidden = !pane || p.dataset.pane !== pane; });
+}
+document.querySelectorAll('.boss-tab').forEach(b => {
+  b.onclick = () => switchBossPane(b.classList.contains('is-active') ? '' : b.dataset.pane);
+});
+function configureRolePanel(role){
+  const isMaster = role === 'master';
+  const isVisitor = role === 'visitor';
+  const isVerifier2 = role === 'verifier2';
+  $('log-card').hidden = isVisitor || isVerifier2;
+  $('boss').hidden = !(isMaster || isVisitor || isVerifier2);
+  if (isMaster) $('boss-title').textContent = 'Supervisor / Penyelia';
+  else if (isVerifier2) $('boss-title').textContent = 'Data & 2nd-Level Verify / Pengesahan Tahap 2';
+  else if (isVisitor) $('boss-title').textContent = 'Data & Reports / Data & Laporan';
+
+  $('boss-l2-badge').hidden = !isMaster;
+  $('boss-links').hidden = !isMaster;
+  document.querySelector('.boss-tabs').hidden = isVisitor;
+  document.querySelector('.boss-tab[data-pane="reports"]').hidden = false;
+  document.querySelector('.boss-tab[data-pane="verify"]').hidden = !isMaster;
+  document.querySelector('.boss-tab[data-pane="verify2"]').hidden = !isVerifier2;
+  document.querySelector('.boss-tab[data-pane="pumps"]').hidden = !isMaster;
+  document.querySelector('.boss-tab[data-pane="staff"]').hidden = !isMaster;
+
+  if (isVisitor || isVerifier2) {
+    $('boss-details').open = true;
+  }
+}
+function renderReportFiltered(){
+  const chips = [['all', 'All / Semua']].concat(lastRep.map(([t, lines], i) => [String(i), (JOB_CHIP_LABELS[i] || t) + ' (' + lines.length + ')']));
+  $('job-chips').replaceChildren(...chips.map(([key, label]) => Object.assign(document.createElement('button'), {
+    type: 'button',
+    className: 'job-chip' + (activeJobFilter === key ? ' is-active' : ''),
+    textContent: label,
+    onclick: () => { activeJobFilter = key; renderReportFiltered(); }
+  })));
+  const visible = activeJobFilter === 'all'
+    ? lastRep
+    : lastRep.filter((_, i) => String(i) === activeJobFilter);
+  $('report').replaceChildren(...visible.map(([title, lines]) => {
+    const card = document.createElement('details');
+    card.className = 'report-card';
+    const summary = document.createElement('summary');
+    const meta = document.createElement('span');
+    meta.className = 'summary-meta';
+    meta.append(
+      Object.assign(el('span', String(lines.length)), { className: 'report-count' }),
+      Object.assign(el('span', '▾'), { className: 'boss-chevron' })
+    );
+    summary.append(el('h3', title), meta);
+    const u = document.createElement('ul');
+    u.replaceChildren(...(lines.length ? lines : ['No records / Tiada rekod']).map(x => el('li', x)));
+    card.append(summary, u);
+    return card;
+  }));
+}
+function showReport(rep){
+  lastRep = rep || [];
+  if (activeJobFilter !== 'all' && Number(activeJobFilter) >= lastRep.length) activeJobFilter = 'all';
+  renderReportFiltered();
+}
+function showVerifyStatus(v){
+  const box = $('verify-status');
+  if (!v) { box.textContent = ''; box.classList.remove('is-verified'); return; }
+  box.classList.toggle('is-verified', Boolean(v.verified));
+  box.textContent = v.verified
+    ? 'VERIFIED / DISAHKAN (' + v.weekStart + ' – ' + v.weekEnd + ') · ' + v.verifiedBy + ' · ' + v.verifiedAt
+    : 'Pending / Belum disahkan (' + v.weekStart + ' – ' + v.weekEnd + ')';
+}
+function showVerify2Badge(v2){
+  const badge = $('boss-l2-badge');
+  if (!v2) {
+    badge.textContent = '';
+    badge.classList.remove('is-verified');
+    return;
+  }
+  badge.classList.toggle('is-verified', Boolean(v2.lastEndDate));
+  badge.textContent = v2.lastEndDate
+    ? 'L2 Verify (' + v2.lastVerifiedBy + '): Verified up to ' + v2.lastEndDate + (v2.lastVerifiedAt ? ' · ' + v2.lastVerifiedAt : '')
+    : 'L2 Verify: Not verified yet / Belum disahkan';
+}
+function showVerify2Status(v2){
+  const box = $('verify2-status');
+  const startEl = $('verify2-start');
+  const endEl = $('verify2-end');
+  const btn = $('verify2-btn');
+  if (!v2) {
+    box.textContent = '';
+    box.classList.remove('is-verified');
+    startEl.value = '';
+    endEl.value = '';
+    btn.disabled = false;
+    return;
+  }
+  startEl.value = v2.startDate || '';
+  endEl.min = v2.startDate || '';
+  endEl.max = v2.today || '';
+  if (!endEl.value || endEl.value < v2.startDate || endEl.value > v2.today) {
+    endEl.value = v2.today || '';
+  }
+  btn.disabled = !v2.canVerify;
+  box.classList.toggle('is-verified', !v2.canVerify);
+  if (!v2.canVerify) {
+    box.textContent = 'VERIFIED UP TO DATE / SUDAH DISAHKAN SEHINGGA ' + v2.lastEndDate + (v2.lastVerifiedAt ? ' · ' + v2.lastVerifiedAt : '');
+  } else if (v2.lastEndDate) {
+    box.textContent = 'Last verified up to ' + v2.lastEndDate + ' · Ready to verify from ' + v2.startDate;
+  } else {
+    box.textContent = 'No previous 2nd-level verification · Ready to verify from ' + v2.startDate;
+  }
+}
+function renderStaffDirectory(list){
+  const box = $('staff-list');
+  $('staff-dir-label').textContent = 'Staff Directory / Senarai Staf (' + (list ? list.length : 0) + ')';
+  if (!list || !list.length) {
+    box.replaceChildren(el('p', 'No staff accounts found.'));
+    return;
+  }
+  box.replaceChildren(...list.map(item => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'staff-item';
+    btn.onclick = () => {
+      $('sno').value = item.sno;
+      $('sname').value = item.sname;
+      $('stype').value = (item.role === 'visitor' || item.role === 'verifier2') ? item.role : 'staff';
+      $('spin').value = '';
+      $('spin').focus();
+    };
+    const meta = document.createElement('span');
+    meta.className = 'staff-item-meta';
+    meta.append(el('span', item.sname), Object.assign(el('span', item.sno), { className: 'staff-item-id' }));
+    const pill = Object.assign(el('span', ROLE_LABELS[item.role] || item.role), { className: 'staff-role-pill' });
+    btn.append(meta, pill);
+    return btn;
+  }));
+}
+const PUMP_GROUPS = [
+  { label: 'Fresh Water / Air Tawar', pumps: ['FRESH'] },
+  { label: 'Seawater Pumps (1, 2) / Pam Air Laut', pumps: ['PUMP 1', 'PUMP 2'] },
+  { label: 'Blower Pumps (1, 2, 3) / Pam Angin', pumps: ['PAM 1', 'PAM 2', 'PAM 3'] }
+];
+const PUMP_NAMES = {
+  'FRESH': 'Fresh water pump / Pam air tawar',
+  'PUMP 1': 'Seawater Pump 1 / Pam Air Laut 1',
+  'PUMP 2': 'Seawater Pump 2 / Pam Air Laut 2',
+  'PAM 1': 'Blower Pump 1 / PAM 1',
+  'PAM 2': 'Blower Pump 2 / PAM 2',
+  'PAM 3': 'Blower Pump 3 / PAM 3'
+};
+const pn = p => PUMP_NAMES[p] || L(p);
+const UM = ' (Under maintenance / Dalam penyelenggaraan)';
+let off = [];
+function paint(toggle){
+  $('offnote').textContent = off.length ? 'Under maintenance / Dalam penyelenggaraan: ' + off.map(pn).join(', ') : '';
+  $('toggles').replaceChildren(...PUMP_GROUPS.map(g => {
+    const group = document.createElement('details');
+    group.className = 'pump-group';
+    const offCount = g.pumps.filter(p => off.includes(p)).length;
+    const summary = document.createElement('summary');
+    const meta = document.createElement('span');
+    meta.className = 'summary-meta';
+    meta.append(
+      Object.assign(el('span', offCount ? offCount + ' OFF' : 'ALL ACTIVE'), { className: 'pump-pill' + (offCount ? ' is-off' : '') }),
+      Object.assign(el('span', '▾'), { className: 'boss-chevron' })
+    );
+    summary.append(el('span', g.label), meta);
+    const buttons = g.pumps.map(p => {
+      const isOff = off.includes(p);
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.onclick = () => toggle(p);
+      const pill = Object.assign(el('span', isOff ? 'OFF / Maintenance' : 'ACTIVE'), {
+        className: 'pump-pill' + (isOff ? ' is-off' : '')
+      });
+      btn.append(el('span', pn(p)), pill);
+      return btn;
+    });
+    group.append(summary, ...buttons);
+    return group;
+  }));
+}
+function setBusy(busy, btn){
+  $('loading-meter').hidden = !busy;
+  if (btn && btn.tagName === 'BUTTON') btn.classList.toggle('is-loading', busy);
+  document.querySelectorAll('#in, #save, #del, #out, #verify-btn, #verify2-btn, #toggles button').forEach(b => {
+    b.disabled = busy;
+  });
+}
+function callServer(payload){
+  const btn = document.activeElement;
+  setBusy(true, btn);
+  return new Promise((resolve, reject) => {
+    try {
+      google.script.run
+        .withSuccessHandler(res => { setBusy(false, btn); resolve(res); })
+        .withFailureHandler(err => { setBusy(false, btn); reject(err); })
+        .processRequest(payload);
+    } catch (err) {
+      setBusy(false, btn);
+      reject(err);
+    }
+  });
+}
+async function send(extra){
+  $('err').textContent = '';
+  try {
+    const r = await callServer({...cred, date:$('date').value, weekDate:$('verify-week').value, v2EndDate:$('verify2-end').value, ...extra});
+    if (!r.ok) throw new Error(r.error);
+    $('dash').replaceChildren(...r.dash.map(t => Object.assign(document.createElement('li'), {textContent:t})));
+    off = r.off; paint(async p => { if (await send({action:'toggle', pump:p})) start(); });
+    configureRolePanel(r.role);
+    if (r.report) {
+      $('date').value = r.date;
+      showReport(r.report);
+    }
+    if (r.master) {
+      $('verify-week').value = r.weekDate;
+      showVerifyStatus(r.verify);
+      showVerify2Badge(r.verify2Summary);
+      renderStaffDirectory(r.staffList);
+      $('link-script').href = r.scriptUrl || '#';
+      $('link-sheet').href = r.sheetUrl || '#';
+    }
+    if (r.role === 'verifier2') {
+      showVerify2Status(r.verify2);
+    }
+    return r;
+  } catch (e) { $('err').textContent = e.message; }
+}
+function ask(text, list){
+  $('say').textContent = text;
+  $('opts').replaceChildren(...list.map(([t,fn,no]) => Object.assign(document.createElement('button'), {textContent:t, onclick:fn, disabled:!!no})));
+}
+const start = () => ask('What do you want to do today? / Apa yang anda mahu buat hari ini?', Object.keys(J).map(k => { const no = k === 'fresh' && off.includes('FRESH'); return [J[k].name + (no ? UM : ''), () => step(k, []), no]; }));
+function askTank(job, a){
+  const box = Object.assign(document.createElement('input'), {placeholder:'Tank no. / No. tangki', maxLength:6});
+  ask('Which tank was cleaned? / Tangki mana yang dicuci?', [['Next / Seterusnya', () => {
+    const v = box.value.trim();
+    if (!/^[A-Za-z0-9]{1,6}$/.test(v)) { $('err').textContent = 'Enter the tank no. (letters or numbers). / Masukkan no. tangki (huruf atau nombor).'; return; }
+    $('err').textContent = ''; scan(job, [...a, v]);
+  }], ['Cancel / Batal', () => { $('err').textContent = ''; start(); }]]);
+  $('opts').prepend(box);
+}
+function step(job, a){
+  if (job === 'sea' && a.length === 1 && a[0] === 'MAINTENANCE') return step(job, [...a, '-']);
+  if (job === 'sea' && a.length === 2 && a[0] !== 'MAINTENANCE') return scan(job, [...a, '-', '-']);
+  if (job === 'sea' && a.length === 3) return a[2] === 'CUCI TANGKI' ? askTank(job, a) : scan(job, [...a, '-']);
+  const q = J[job].q[a.length];
+  if (!q) return scan(job, a);
+  ask(q[0], [...q[1].map(o => [L(o) + (off.includes(o) ? UM : ''), () => step(job, [...a, o]), off.includes(o)]), ['Cancel / Batal', start]]);
+}
+async function stop(){
+  if (scanner) {
+    const s = scanner;
+    scanner = null;
+    await s.stop().catch(() => {});
+    try { await s.clear(); } catch (_) {}
+  }
+}
+const isBad = a => a.some(v => v === 'TIDAK OK' || v === 'BERFUNGSI TIDAK BAIK');
+const isNote = v => v.startsWith('Catatan: ');
+function askRemark(job, a){
+  const box = Object.assign(document.createElement('input'), {placeholder:'Remarks / Catatan', maxLength:200});
+  ask('What is wrong? / Apa masalahnya?', [['Next / Seterusnya', () => {
+    const v = box.value.trim();
+    if (!v) { $('err').textContent = 'Describe the fault. / Terangkan masalah.'; return; }
+    $('err').textContent = ''; scan(job, [...a, 'Catatan: ' + v]);
+  }], ['Cancel / Batal', () => { $('err').textContent = ''; start(); }]]);
+  $('opts').prepend(box);
+}
+async function submitScannedQr(job, a, qr){
+  await stop();
+  const ok = await send({action:'log', job, answers:a.filter(v => !isNote(v)), remark:(a.find(isNote) || '').slice(9), qr});
+  ask(ok ? 'Verified and logged. / Disahkan dan direkod.' : 'Not logged. / Tidak direkod.', ok ? [['Log another job / Rekod kerja lain', start]] : [['Scan again / Imbas semula', () => scan(job, a)], ['Cancel / Batal', start]]);
+}
+function formatScanErr(e){
+  return [e && e.name, e && e.message].filter(Boolean).join(': ') || String(e || 'Unknown error');
+}
+async function getCameraPermissionState(){
+  if (!navigator.permissions || typeof navigator.permissions.query !== 'function') return 'unknown';
+  try {
+    const status = await navigator.permissions.query({ name: 'camera' });
+    return status && status.state ? status.state : 'unknown';
+  } catch (_) {
+    return 'unknown';
+  }
+}
+async function canvasToQrFile(source, w, h, sx, sy, sw, sh, highContrast){
+  const canvas = document.createElement('canvas');
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext('2d');
+  if (highContrast) ctx.filter = 'grayscale(1) contrast(1.8)';
+  ctx.drawImage(source, sx, sy, sw, sh, 0, 0, w, h);
+  const blob = await new Promise(res => canvas.toBlob(res, 'image/png'));
+  return blob ? new File([blob], 'qr.png', { type: 'image/png' }) : null;
+}
+async function decodeQrFromPhoto(scannerInstance, file){
+  try {
+    return await scannerInstance.scanFile(file, false);
+  } catch (firstErr) {
+    let source = null;
+    let closeBitmap = false;
+    try {
+      if (typeof createImageBitmap === 'function') {
+        source = await createImageBitmap(file);
+        closeBitmap = true;
+      } else {
+        const url = URL.createObjectURL(file);
+        try {
+          source = await new Promise((resolve, reject) => {
+            const img = new Image();
+            img.onload = () => resolve(img);
+            img.onerror = reject;
+            img.src = url;
+          });
+        } finally {
+          URL.revokeObjectURL(url);
+        }
+      }
+      if ('BarcodeDetector' in window) {
+        try {
+          const detector = new BarcodeDetector({ formats: ['qr_code'] });
+          const codes = await detector.detect(source);
+          if (codes && codes.length && codes[0].rawValue) return codes[0].rawValue;
+        } catch (_) {}
+      }
+      const sw = source.width;
+      const sh = source.height;
+      const maxDim = Math.max(sw, sh);
+      const attempts = [];
+      [1200, 800].forEach(target => {
+        const scale = Math.min(1, target / maxDim);
+        const w = Math.max(1, Math.round(sw * scale));
+        const h = Math.max(1, Math.round(sh * scale));
+        attempts.push([w, h, 0, 0, sw, sh, false]);
+        attempts.push([w, h, 0, 0, sw, sh, true]);
+      });
+      const cropSize = Math.round(Math.min(sw, sh) * 0.7);
+      const cx = Math.round((sw - cropSize) / 2);
+      const cy = Math.round((sh - cropSize) / 2);
+      attempts.push([700, 700, cx, cy, cropSize, cropSize, false]);
+      attempts.push([700, 700, cx, cy, cropSize, cropSize, true]);
+      for (const [w, h, sx, sy, cw, ch, hc] of attempts) {
+        const candidate = await canvasToQrFile(source, w, h, sx, sy, cw, ch, hc);
+        if (!candidate) continue;
+        try {
+          return await scannerInstance.scanFile(candidate, false);
+        } catch (_) {}
+      }
+      throw firstErr;
+    } finally {
+      if (closeBitmap && source && typeof source.close === 'function') source.close();
+    }
+  }
+}
+async function scan(job, a){
+  if (isBad(a) && !a.some(isNote)) return askRemark(job, a);
+  $('err').textContent = '';
+  const fileInput = Object.assign(document.createElement('input'), { type:'file', accept:'image/*', capture:'environment', hidden:true });
+  let done = false;
+  let starting = false;
+  const onDecoded = async qr => {
+    if (done) return;
+    done = true;
+    await submitScannedQr(job, a, qr);
+  };
+  const startLive = async () => {
+    if (done || starting) return;
+    starting = true;
+    $('err').textContent = '';
+    try {
+      if (typeof Html5Qrcode === 'undefined') {
+        $('err').textContent = 'QR scanner library failed to load. / Pustaka pengimbas QR gagal dimuatkan.';
+        return;
+      }
+      const perm = await getCameraPermissionState();
+      if (perm === 'denied') {
+        await stop();
+        $('err').textContent = 'Camera permission is blocked in your browser (denied). Allow camera access in browser site settings, then tap "Retry live camera", or use "Scan from photo". / Kebenaran kamera disekat oleh pelayar (denied). Benarkan akses kamera dalam tetapan laman pelayar, kemudian tekan "Cuba kamera lagi", atau guna "Imbas dari gambar".';
+        return;
+      }
+      await stop();
+      const cfg = {fps:10, qrbox:220};
+      scanner = new Html5Qrcode('reader');
+      try {
+        await scanner.start({facingMode:'environment'}, cfg, onDecoded);
+      } catch (firstErr) {
+        try {
+          const cams = await Html5Qrcode.getCameras();
+          if (!cams || !cams.length) throw firstErr;
+          const preferred = cams.find(c => /back|rear|environment/i.test(c.label || '')) || cams[0];
+          await scanner.start(preferred.id, cfg, onDecoded);
+        } catch (e) {
+          const permAfter = await getCameraPermissionState();
+          if (permAfter === 'denied') {
+            $('err').textContent = 'Camera permission is blocked in your browser (denied). Allow camera access in browser site settings, then tap "Retry live camera", or use "Scan from photo". / Kebenaran kamera disekat oleh pelayar (denied). Benarkan akses kamera dalam tetapan laman pelayar, kemudian tekan "Cuba kamera lagi", atau guna "Imbas dari gambar".';
+          } else {
+            const detail = formatScanErr(e);
+            $('err').textContent = 'Camera could not start (' + detail + '). Tap "Retry live camera" or use "Scan from photo". / Kamera tidak dapat dimulakan (' + detail + '). Tekan "Cuba kamera lagi" atau guna "Imbas dari gambar".';
+          }
+          await stop();
+        }
+      }
+    } finally {
+      starting = false;
+    }
+  };
+  ask('Scan the QR code at the pump. / Imbas kod QR di pam.', [
+    ['Retry live camera / Cuba kamera lagi', startLive],
+    ['Scan from photo / Imbas dari gambar', () => fileInput.click()],
+    ['Cancel / Batal', async () => { $('err').textContent = ''; await stop(); start(); }]
+  ]);
+  $('opts').appendChild(fileInput);
+  fileInput.onchange = async () => {
+    const file = fileInput.files && fileInput.files[0];
+    if (!file || done) return;
+    $('err').textContent = '';
+    await stop();
+    scanner = new Html5Qrcode('reader');
+    try {
+      const qr = await decodeQrFromPhoto(scanner, file);
+      done = true;
+      await submitScannedQr(job, a, qr);
+    } catch (e) {
+      const detail = formatScanErr(e);
+      $('err').textContent = 'Could not read QR from photo (' + detail + '). / Tidak dapat membaca kod QR daripada gambar (' + detail + ').';
+      scanner = null;
+    } finally {
+      fileInput.value = '';
+    }
+  };
+  await startLive();
+}
+$('date').onchange = () => send({});
+$('verify-week').onchange = () => send({});
+$('verify-btn').onclick = async () => {
+  const r = await send({action:'verify'});
+  if (r) $('err').textContent = 'Weekly log verified / Log mingguan disahkan';
+};
+$('verify2-btn').onclick = async () => {
+  const r = await send({action:'verify2'});
+  if (r) $('err').textContent = '2nd-level verification saved / Pengesahan tahap 2 disimpan';
+};
+async function staff(remove){
+  const r = await send({action:'staff', remove, sno:$('sno').value.trim(), sname:$('sname').value.trim(), spin:$('spin').value, stype:$('stype').value});
+  if (r) { $('spin').value = ''; $('err').textContent = 'Saved / Disimpan'; }
+}
+$('save').onclick = () => staff(false);
+$('del').onclick = () => staff(true);
+async function logout(){
+  await stop();
+  cred = null;
+  off = [];
+  lastRep = [];
+  activeJobFilter = 'all';
+  $('app').hidden = true;
+  $('log-card').hidden = false;
+  $('boss').hidden = true;
+  $('dash-details').open = false;
+  $('log-details').open = false;
+  $('boss-details').open = false;
+  $('boss-l2-badge').hidden = true;
+  $('boss-links').hidden = true;
+  $('link-script').href = '#';
+  $('link-sheet').href = '#';
+  $('staff-dir-details').open = false;
+  $('staff-dir-label').textContent = 'Staff Directory / Senarai Staf';
+  switchBossPane('');
+  $('login').hidden = false;
+  $('no').value = '';
+  $('pin').value = '';
+  $('hi').textContent = '';
+  $('offnote').textContent = '';
+  $('dash').replaceChildren();
+  $('say').textContent = '';
+  $('opts').replaceChildren();
+  $('toggles').replaceChildren();
+  $('job-chips').replaceChildren();
+  $('report').replaceChildren();
+  $('staff-list').replaceChildren();
+  $('date').value = '';
+  $('verify-week').value = '';
+  showVerifyStatus(null);
+  showVerify2Badge(null);
+  showVerify2Status(null);
+  $('stype').value = 'staff';
+  $('sno').value = '';
+  $('sname').value = '';
+  $('spin').value = '';
+  $('err').textContent = '';
+}
+$('out').onclick = logout;
+$('in').onclick = async () => {
+  cred = {no:$('no').value.trim(), pin:$('pin').value};
+  const r = await send({});
+  if (r) {
+    $('login').hidden = true;
+    $('app').hidden = false;
+    $('pin').value = '';
+    $('hi').textContent = greet(r.name);
+    if (r.role === 'master' || r.role === 'staff') start();
+    if (r.role === 'master') switchBossPane('');
+    if (r.role === 'visitor') switchBossPane('reports');
+    if (r.role === 'verifier2') switchBossPane('verify2');
+  }
+};
+
+async function runTests(){
+  const assert = (cond, msg) => { if (!cond) throw new Error('HTML TEST FAIL: ' + msg); };
+  assert(L('OK') === 'OK / Baik', 'Label lookup');
+  assert(greet('FARIS') === 'Assalamualaikum & Salam Sejahtera, Master', 'Master greeting');
+  assert(greet('VISITOR') === 'Assalamualaikum & Salam Sejahtera, Visitor', 'Visitor greeting');
+  assert(greet('DR. ABE') === 'Assalamualaikum & Salam Sejahtera, Dr. Abe Woo', 'Dr. Abe Woo greeting');
+  assert(greet('ALIAS') === 'Assalamualaikum & Salam Sejahtera, En. Alias', 'Staff greeting');
+  assert(pn('FRESH') === 'Fresh water pump / Pam air tawar', 'Pump name formatting');
+  assert(!isBad(['OK', 'Normal']), 'isBad false for OK');
+  assert(isBad(['TIDAK OK', 'Normal']), 'isBad true for TIDAK OK');
+  assert(isNote('Catatan: bocor'), 'isNote detects remark prefix');
+  showReport([['Summary', ['Line 1']]]);
+  assert($('report').textContent.includes('Line 1'), 'showReport renders DOM');
+  off = ['PAM 1'];
+  paint(() => {});
+  assert($('offnote').textContent.includes('PAM 1'), 'paint renders maintenance note');
+  off = [];
+  $('login').hidden = true;
+  $('app').hidden = false;
+  cred = {no:'0037/25', pin:'0031'};
+  await logout();
+  assert($('login').hidden === false && $('app').hidden === true && cred === null, 'logout returns to login window');
+  const bridgeReady = typeof google !== 'undefined' && Boolean(google.script && google.script.run);
+  const msg = 'HTML tests passed.' + (bridgeReady ? '' : ' Note: google.script.run is only available when served from Apps Script.');
+  console.log(msg);
+  $('err').textContent = msg;
+}
+const RUN_TEST = '<?!= typeof runTest !== "undefined" && runTest ? "1" : "0" ?>';
+if (location.search.includes('test=1') || RUN_TEST === '1') runTests();
+</script>
